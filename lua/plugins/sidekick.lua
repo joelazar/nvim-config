@@ -1,8 +1,18 @@
+-- tmux started from a Rex pane inherits REX_*, so treat that as "not in Rex"
+local in_rex = vim.env.REX_BLOCK ~= nil and vim.env.TMUX == nil
+
 return {
   "joelazar/sidekick.nvim",
+  dependencies = { "willian/sidekick-rex.nvim" },
   opts = {
     cli = {
       resume = "new",
+      mux = {
+        enabled = in_rex,
+        backend = in_rex and "rex" or nil,
+        create = "split",
+        split = { size = 0.4 },
+      },
       win = {
         csiu = true,
         split = {
@@ -13,6 +23,7 @@ return {
     },
   },
   config = function(_, opts)
+    require("sidekick-rex").setup() -- must register the backend before sidekick validates it
     require("sidekick").setup(opts)
     require("sidekick.config").cli.tools.gemini = nil
   end,
