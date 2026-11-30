@@ -26,7 +26,7 @@ And you are done! 🎉
 ### 🧠 AI & Assistance
 
 - **Copilot Native** [`lazyvim.json`](./lazyvim.json) - GitHub Copilot inline completions via the native LSP extra, with Next Edit Suggestions through Sidekick.
-- **Sidekick.nvim** [`lua/plugins/sidekick.lua`](./lua/plugins/sidekick.lua) - Tmux-backed Sidekick CLI bridge; `<D-r>` toggles the AI window (pi), `<D-e>` maximizes it.
+- **Sidekick.nvim** [`lua/plugins/sidekick.lua`](./lua/plugins/sidekick.lua) - Sidekick CLI bridge (Rex pane inside Rex, Neovim terminal split elsewhere); `<D-r>` toggles the AI window (pi), `<D-e>` maximizes it.
 - **Code review with tuicr** [`lua/config/keymaps.lua`](./lua/config/keymaps.lua) - `<leader>rr` / `<leader>rb` / `<leader>rf` / `<leader>rp` review the working tree, branch, file, or PR.
 
 ### 📝 Writing & Knowledge Management

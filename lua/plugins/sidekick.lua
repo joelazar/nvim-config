@@ -1,5 +1,4 @@
--- tmux started from a Rex pane inherits REX_*, so treat that as "not in Rex"
-local in_rex = vim.env.REX_BLOCK ~= nil and vim.env.TMUX == nil
+local in_rex = vim.env.REX_BLOCK ~= nil
 
 return {
   "joelazar/sidekick.nvim",
