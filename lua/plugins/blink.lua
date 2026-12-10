@@ -1,5 +1,3 @@
--- Blink.cmp configuration
--- Autocompletion plugin with multiple sources
 return {
   "saghen/blink.cmp",
   dependencies = {

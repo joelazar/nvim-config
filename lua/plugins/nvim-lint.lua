@@ -1,8 +1,3 @@
--- Markdown linting configuration
--- Uses markdownlint-cli2 for linting markdown files
--- SQL linting configuration
--- Configures sqlfluff linter for SQL dialects
-
 return {
   "mfussenegger/nvim-lint",
   opts = {

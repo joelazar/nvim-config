@@ -1,5 +1,3 @@
--- LSP configuration
--- Tweaks LSP keymaps, gopls settings, and adds harper_ls / nginx servers
 return {
   "neovim/nvim-lspconfig",
   event = { "BufReadPre", "BufNewFile", "BufWritePre" },

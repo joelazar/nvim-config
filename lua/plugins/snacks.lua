@@ -1,5 +1,3 @@
--- Snacks.nvim configuration
--- Provides dashboard, indent guides, and file picker
 return {
   "folke/snacks.nvim",
   opts = {

@@ -1,5 +1,3 @@
--- Code formatting configuration
--- Sets up formatters for SQL
 -- Biome/Prettier for JS/TS handled by LazyVim extras:
 --   lazyvim.plugins.extras.lang.typescript.biome
 --   lazyvim.plugins.extras.formatting.prettier

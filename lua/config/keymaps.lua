@@ -1,23 +1,13 @@
 -- Keymaps are automatically loaded on the VeryLazy event
 -- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
--- Add any additional keymaps here
 
------------------------------------------------------------
--- Key Mapping Configuration
------------------------------------------------------------
-
--- Shorthand for mapping keys
 local map = vim.keymap.set
 
--- System Clipboard Integration
--- gy: Copy to system clipboard (normal and visual modes)
 map({ "n", "x" }, "gy", '"+y', { desc = "Copy to system clipboard" })
--- gp: Paste from system clipboard (normal mode)
 map("n", "gp", '"+p', { desc = "Paste from system clipboard" })
--- gp: Paste in Visual mode without copying selected text (see :h v_P)
+-- P keeps the replaced text out of the register (:h v_P)
 map("x", "gp", '"+P', { desc = "Paste from system clipboard" })
 
--- Reselect latest changed, put, or yanked text
 map(
   "n",
   "gV",
@@ -34,30 +24,18 @@ map("x", "g/", "<esc>/\\%V", { silent = false, desc = "Search inside visual sele
 map("n", "<C-S>", "<Cmd>silent! update | redraw<CR>", { desc = "Save" })
 map({ "i", "x" }, "<C-S>", "<Esc><Cmd>silent! update | redraw<CR>", { desc = "Save and go to Normal mode" })
 
--- Better page up/down
 map("n", "<C-d>", "<C-d>zz")
 map("n", "<C-u>", "<C-u>zz")
 
--- smart deletion, dd
--- It solves the issue, where you want to delete empty line, but dd will override you last yank.
--- Code above will check if u are deleting empty line, if so - use black hole register.
--- [src: https://www.reddit.com/r/neovim/comments/w0jzzv/comment/igfjx5y/?utm_source=share&utm_medium=web2x&context=3]
-local function smart_dd()
-  if vim.api.nvim_get_current_line():match("^%s*$") then
-    return '"_dd'
-  else
-    return "dd"
-  end
-end
+-- deleting a blank line goes to the black hole register, so it doesn't clobber the last yank
+map("n", "dd", function()
+  return vim.api.nvim_get_current_line():match("^%s*$") and '"_dd' or "dd"
+end, { expr = true, desc = "Delete line" })
 
-vim.keymap.set("n", "dd", smart_dd, { noremap = true, expr = true })
-
--- Toggle file explorer with CMD+B
 map({ "n", "t", "i" }, "<D-b>", function()
   Snacks.explorer()
 end, { desc = "Toggle Explorer" })
 
--- Configure toggle terminal for CMD+J
 map({ "n", "t" }, "<D-j>", function()
   local cwd
   if vim.bo.buftype ~= "" then

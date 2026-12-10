@@ -1,4 +1,3 @@
--- Catppuccin colorscheme configuration
 return {
   {
     "catppuccin/nvim",

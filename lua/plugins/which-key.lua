@@ -1,5 +1,3 @@
--- Which-key configuration
--- Shows keybinding hints in a popup
 return {
   "folke/which-key.nvim",
   opts = {

@@ -1,4 +1,3 @@
--- URL to Markdown converter plugin
 return {
   name = "url-to-markdown",
   dir = vim.fn.stdpath("config"),

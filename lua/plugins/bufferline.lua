@@ -1,5 +1,3 @@
--- Buffer line configuration
--- Shows open buffers at the top of the screen
 return {
   "akinsho/bufferline.nvim",
   opts = {

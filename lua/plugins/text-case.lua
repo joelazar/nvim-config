@@ -1,5 +1,3 @@
--- Text Case plugin configuration
--- Provides case conversion utilities
 return {
   "johmsalas/text-case.nvim",
   keys = { { "ga", mode = { "n", "x" } } },
