@@ -1,16 +1,9 @@
--- Lualine word count extension
--- Shows word count in the status line for text files
 return {
   "nvim-lualine/lualine.nvim",
   event = "VeryLazy",
   opts = function(_, opts)
     local function is_textfile()
-      local filetype = vim.bo.filetype
-      return filetype == "markdown"
-        or filetype == "asciidoc"
-        or filetype == "pandoc"
-        or filetype == "tex"
-        or filetype == "text"
+      return vim.list_contains({ "markdown", "asciidoc", "pandoc", "tex", "text" }, vim.bo.filetype)
     end
 
     local function wordcount()
@@ -39,22 +32,24 @@ return {
       end,
     })
 
-    -- Native diagnostic status
     table.insert(opts.sections.lualine_x, 1, {
       function()
         return vim.diagnostic.status() or ""
       end,
     })
 
-    -- Native LSP progress status
     table.insert(opts.sections.lualine_x, 1, {
       function()
         return vim.ui.progress_status() or ""
       end,
     })
 
-    -- Update the pretty_path component to not truncate filenames
-    -- Replace the existing pretty_path component in lualine_c
-    opts.sections.lualine_c[4] = { LazyVim.lualine.pretty_path({ length = 0 }) }
+    -- pretty_path is an anonymous function, so find it as the item after LazyVim's filetype icon
+    for i, item in ipairs(opts.sections.lualine_c) do
+      if type(item) == "table" and item[1] == "filetype" then
+        opts.sections.lualine_c[i + 1] = { LazyVim.lualine.pretty_path({ length = 0 }) }
+        break
+      end
+    end
   end,
 }
