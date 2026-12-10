@@ -7,7 +7,7 @@ return {
       callback = function(ev)
         require("lazy").load({ plugins = { "nvim-lspconfig" } })
         vim.api.nvim_create_autocmd("InsertEnter", {
-          buffer = ev.buf,
+          buf = ev.buf,
           once = true,
           callback = vim.schedule_wrap(function()
             if vim.lsp.is_enabled("copilot") then
@@ -33,7 +33,7 @@ return {
 
     local Review = require("octo.reviews").Review
     local dir = vim.fn.stdpath("state") .. "/octo-review-drafts"
-    vim.fn.mkdir(dir, "p")
+    vim.fs.mkdir(dir, { parents = true })
     local function draft_path(review)
       return string.format("%s/%s-%d.md", dir, review.pull_request.repo:gsub("/", "_"), review.pull_request.number)
     end
@@ -48,7 +48,7 @@ return {
         vim.cmd("normal! G")
       end
       vim.api.nvim_create_autocmd({ "InsertLeave", "TextChanged", "BufLeave" }, {
-        buffer = bufnr,
+        buf = bufnr,
         callback = function()
           vim.fn.writefile(vim.api.nvim_buf_get_lines(bufnr, 0, -1, false), path)
         end,

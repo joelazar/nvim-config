@@ -60,7 +60,7 @@ return {
         if width >= total - 2 then
           vim.o.winminwidth = vim.g.sidekick_saved_winminwidth or 1
           vim.g.sidekick_saved_winminwidth = nil
-          vim.api.nvim_win_set_width(win, math.floor(total * 0.4))
+          vim.api.nvim_win_resize(win, math.floor(total * 0.4), -1)
           vim.cmd("wincmd =")
         else
           if vim.g.sidekick_saved_winminwidth == nil then

@@ -22,7 +22,7 @@ vim.api.nvim_create_autocmd("FileType", {
   pattern = "sidekick_terminal",
   callback = function(ev)
     vim.b[ev.buf].edgy_disable = true
-    vim.w[vim.api.nvim_get_current_win()].edgy_disable = true
+    vim.w[ev.win].edgy_disable = true
   end,
 })
 

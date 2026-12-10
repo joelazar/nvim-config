@@ -188,8 +188,7 @@ if vim.g.neovide then
       vim.g.neovide_scale_factor = math.min(math.max(factor + delta, 0.5), 4)
     end
   end
-  map(all, "<D-=>", scale(0.1), { desc = "Increase font size" })
-  map(all, "<D-+>", scale(0.1), { desc = "Increase font size" })
+  map(all, { "<D-=>", "<D-+>" }, scale(0.1), { desc = "Increase font size" })
   map(all, "<D-->", scale(-0.1), { desc = "Decrease font size" })
   map(all, "<D-0>", function()
     vim.g.neovide_scale_factor = 1

@@ -434,7 +434,7 @@ return {
 
         local name = os.date("%G-W%V")
         local dir = vim.fn.expand("~/Obsidian/work/Weekly")
-        vim.fn.mkdir(dir, "p")
+        vim.fs.mkdir(dir, { parents = true })
         local path = dir .. "/" .. name .. ".md"
         local is_new = vim.fn.filereadable(path) == 0
 
