@@ -27,7 +27,14 @@ return {
     { "<C-h>", function() require("smart-splits").move_cursor_left() end, desc = "Go to left window/pane" },
     { "<C-j>", function() require("smart-splits").move_cursor_down() end, desc = "Go to lower window/pane" },
     { "<C-k>", function() require("smart-splits").move_cursor_up() end, desc = "Go to upper window/pane" },
-    { "<C-l>", function() require("smart-splits").move_cursor_right() end, desc = "Go to right window/pane" },
+    -- <C-l> also clears multicursors, like Nvim's default <C-l>
+    { "<C-l>", function()
+      local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+      if #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { limit = 1 }) > 0 then
+        return vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+      end
+      require("smart-splits").move_cursor_right()
+    end, desc = "Clear multicursors / go to right window/pane" },
     { "<C-\\>", function() require("smart-splits").move_cursor_previous() end, desc = "Go to previous window" },
     -- resize (matches LazyVim's default resize keys)
     { "<C-Left>", function() require("smart-splits").resize_left() end, desc = "Resize window left" },
