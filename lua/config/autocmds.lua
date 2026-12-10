@@ -23,6 +23,8 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function(ev)
     vim.b[ev.buf].edgy_disable = true
     vim.w[ev.win].edgy_disable = true
+    -- survive <C-w>o / :only; an explicit close still works
+    vim.wo[ev.win].winpinned = true
   end,
 })
 
