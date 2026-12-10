@@ -30,14 +30,15 @@ require("lazy").setup({
   performance = {
     rtp = {
       disabled_plugins = {
+        -- snacks explorer handles directories; zip is built on dir
+        "dir",
         "gzip",
         "netrwPlugin",
         "rplugin",
         "spellfile",
         "tarPlugin",
-        "tohtml",
         "tutor",
-        "zipPlugin",
+        "zip",
       },
     },
   },
