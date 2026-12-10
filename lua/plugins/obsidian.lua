@@ -1,3 +1,31 @@
+---Pick a vault, make it the active workspace, then run `fn` with it.
+---@param fn fun(ws: obsidian.Workspace)
+local function pick_vault(fn)
+  local workspaces = vim.tbl_filter(function(ws)
+    return ws.name ~= ".obsidian.wiki"
+  end, Obsidian.workspaces or {})
+  vim.ui.select(workspaces, {
+    prompt = "Select vault",
+    format_item = function(ws)
+      return string.format("%s (%s)", ws.name, tostring(ws.root))
+    end,
+  }, function(ws)
+    if ws then
+      require("obsidian.workspace").set(ws)
+      fn(ws)
+    end
+  end)
+end
+
+---@param fn fun(title: string)
+local function ask_title(fn)
+  vim.ui.input({ prompt = "Title: " }, function(title)
+    if title and title ~= "" then
+      fn(title)
+    end
+  end)
+end
+
 return {
   "obsidian-nvim/obsidian.nvim",
   -- Skipped entirely when the local marker file ~/.config/nvim/.disable-obsidian
@@ -218,30 +246,19 @@ return {
         },
       },
       completion = {
-        -- Trigger completion at 2 chars.
         min_chars = 2,
-        -- Set to false to disable new note creation in the picker
         create_new = true,
       },
 
       legacy_commands = false,
 
-      -- Where to put new notes. Valid options are
-      -- _ "current_dir" - put new notes in same directory as the current buffer.
-      -- _ "notes_subdir" - put new notes in the default notes subdirectory.
       new_notes_location = "notes_subdir",
 
-      -- Optional, customize how note IDs are generated given an optional title.
-      ---@param title string|?
-      ---@return string
       note_id_func = function(title)
-        -- Keep the title as-is (case preserved), just sanitize it for the file system.
         local suffix = ""
         if title ~= nil then
-          -- If title is given, transform it into valid file name.
           suffix = title:gsub(" ", "-"):gsub("[^A-Za-z0-9-]", "")
         else
-          -- If title is nil, just add 4 random uppercase letters to the suffix.
           for _ = 1, 4 do
             suffix = suffix .. string.char(math.random(65, 90))
           end
@@ -249,16 +266,6 @@ return {
         return suffix
       end,
 
-      -- Optional, customize how note file names are generated given the ID, target directory, and title.
-      ---@param spec { id: string, dir: obsidian.Path, title: string|? }
-      ---@return string|obsidian.Path The full path to the new note.
-      note_path_func = function(spec)
-        -- This is equivalent to the default behavior.
-        local path = spec.dir / tostring(spec.id)
-        return path:with_suffix(".md")
-      end,
-
-      -- Link style configuration. Either 'wiki' or 'markdown'.
       link = {
         style = "wiki",
         auto_update = true,
@@ -267,15 +274,12 @@ return {
       -- Frontmatter is owned by the Obsidian app and templates; obsidian.nvim rewrote it on save.
       frontmatter = { enabled = false },
 
-      -- Optional, for templates (see https://github.com/obsidian-nvim/obsidian.nvim/wiki/Using-templates)
       templates = {
         folder = "_templates",
         -- moment.js formats, same as the Obsidian app.
         date_format = "YYYY-MM-DD",
         time_format = "HH:mm",
 
-        -- A map for configuring unique directories and paths for specific templates
-        --- See: https://github.com/obsidian-nvim/obsidian.nvim/wiki/Template#customizations
         customizations = {
           ["LP"] = { notes_subdir = "LP/collection" },
         },
@@ -287,7 +291,6 @@ return {
       },
 
       picker = {
-        -- Set your preferred picker. Can be one of 'telescope.nvim', 'fzf-lua', 'mini.pick' or 'snacks.picker'.
         name = "snacks.picker",
       },
 
@@ -295,30 +298,17 @@ return {
         enabled = true,
       },
 
-      -- Optional, by default, `:Obsidian backlinks` parses the header under
-      -- the cursor. Setting to `false` will get the backlinks for the current
-      -- note instead. Doesn't affect other link behaviour.
       backlinks = {
         parse_headers = true,
       },
 
       search = {
-        -- Optional, sort search results by "path", "modified", "accessed", or "created".
-        -- The recommend value is "modified" and `true` for `sort_reversed`, which means, for example,
-        -- that `:Obsidian quick_switch` will show the notes sorted by latest modified time
         sort_by = "modified",
         sort_reversed = true,
 
-        -- Set the maximum number of lines to read from notes on disk when performing certain searches.
         max_lines = 1000,
       },
 
-      -- Optional, determines how certain commands open notes. The valid options are:
-      -- 1. "current" (the default) - to always open in the current window
-      -- 2. "vsplit" - only open in a vertical split if a vsplit does not exist.
-      -- 3. "hsplit" - only open in a horizontal split if a hsplit does not exist.
-      -- 4. "vsplit_force" - always open a new vertical split if the file is not in the adjacent vsplit.
-      -- 5. "hsplit_force" - always open a new horizontal split if the file is not in the adjacent hsplit.
       open_notes_in = "current",
 
       -- Obsidian's own conceal/extmark UI is off; render-markdown.nvim (LazyVim markdown extra) handles this.
@@ -349,24 +339,8 @@ return {
     {
       "<leader>zL",
       function()
-        local workspaces = vim.tbl_filter(function(ws)
-          return ws.name ~= ".obsidian.wiki"
-        end, Obsidian.workspaces or {})
-
-        vim.ui.select(workspaces, {
-          prompt = "Select vault",
-          format_item = function(ws)
-            return string.format("%s (%s)", ws.name, tostring(ws.root))
-          end,
-        }, function(ws)
-          if not ws then
-            return
-          end
-          require("obsidian.workspace").set(ws)
-          Obsidian.picker.find_notes({
-            prompt_title = "Quick Switch · " .. ws.name,
-            dir = ws.root,
-          })
+        pick_vault(function(ws)
+          Obsidian.picker.find_notes({ prompt_title = "Quick Switch · " .. ws.name, dir = ws.root })
         end)
       end,
       desc = "List notes from vault",
@@ -375,10 +349,9 @@ return {
     {
       "<leader>zn",
       function()
-        local title = vim.fn.input("Title: ")
-        if title ~= "" then
+        ask_title(function(title)
           vim.cmd("Obsidian new " .. title)
-        end
+        end)
       end,
       desc = "Create new note (in current dir)",
       mode = { "n" },
@@ -387,10 +360,10 @@ return {
     {
       "<leader>zn",
       function()
-        local title = vim.fn.input("Title: ")
-        if title ~= "" then
+        -- link_new reads the selection from '< '>, which stay set after the input closes
+        ask_title(function(title)
           vim.cmd("Obsidian link_new " .. title)
-        end
+        end)
       end,
       desc = "Create new linked note (in current dir)",
       mode = { "v" },
@@ -400,24 +373,22 @@ return {
     {
       "<leader>zt",
       function()
-        local title = vim.fn.input("Title: ")
-        if title == "" then
-          return
-        end
-        local templates_dir = require("obsidian.api").templates_dir()
-        if not templates_dir then
-          vim.notify("Templates folder not defined", vim.log.levels.ERROR)
-          return
-        end
-        Obsidian.picker.find_files({
-          prompt_title = "Templates",
-          dir = tostring(templates_dir),
-          no_default_mappings = true,
-          callback = function(path)
-            local tmpl = vim.fn.fnamemodify(tostring(path), ":t:r")
-            require("obsidian.actions").new_from_template(title, tmpl)
-          end,
-        })
+        ask_title(function(title)
+          local templates_dir = require("obsidian.api").templates_dir()
+          if not templates_dir then
+            vim.notify("Templates folder not defined", vim.log.levels.ERROR)
+            return
+          end
+          Obsidian.picker.find_files({
+            prompt_title = "Templates",
+            dir = tostring(templates_dir),
+            no_default_mappings = true,
+            callback = function(path)
+              local tmpl = vim.fn.fnamemodify(tostring(path), ":t:r")
+              require("obsidian.actions").new_from_template(title, tmpl)
+            end,
+          })
+        end)
       end,
       desc = "New note from template",
     },
@@ -460,24 +431,8 @@ return {
     {
       "<leader>zS",
       function()
-        local workspaces = vim.tbl_filter(function(ws)
-          return ws.name ~= ".obsidian.wiki"
-        end, Obsidian.workspaces or {})
-
-        vim.ui.select(workspaces, {
-          prompt = "Select vault",
-          format_item = function(ws)
-            return string.format("%s (%s)", ws.name, tostring(ws.root))
-          end,
-        }, function(ws)
-          if not ws then
-            return
-          end
-          require("obsidian.workspace").set(ws)
-          Obsidian.picker.grep_notes({
-            prompt_title = "Search notes · " .. ws.name,
-            dir = ws.root,
-          })
+        pick_vault(function(ws)
+          Obsidian.picker.grep_notes({ prompt_title = "Search notes · " .. ws.name, dir = ws.root })
         end)
       end,
       desc = "Search notes from vault",
