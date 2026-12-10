@@ -25,6 +25,9 @@ vim.g.snacks_animate = false
 -- Global border for all floating windows
 vim.o.winborder = "rounded"
 
+-- no "1 change; before #12" on undo/redo
+vim.opt.shortmess:append("u")
+
 -- Neovide GUI (startup-only settings live in ~/.config/neovide/config.toml)
 if vim.g.neovide then
   vim.o.guifont = "Maple Mono NF:h13"
