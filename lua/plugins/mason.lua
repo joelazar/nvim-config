@@ -28,6 +28,16 @@ return {
     end, { desc = "Update all installed Mason packages" })
   end,
   opts = function(_, opts)
+    -- Mason shuts down curl's stdin after spawn; when curl has already exited the shutdown
+    -- fails with ENOTCONN, which mason raises as an uncaught error (e.g. during :checkhealth).
+    -- The pipe being gone is the outcome the shutdown wanted, so treat it as success.
+    local a = require("mason-core.async")
+    require("mason-core.async.uv").shutdown = a.promisify(function(handle, cb)
+      vim.uv.shutdown(handle, function(err)
+        cb(err and not err:find("^ENOTCONN") and err or nil)
+      end)
+    end, true)
+
     opts.ensure_installed = vim.tbl_filter(function(tool)
       return tool ~= "ansible-lint"
     end, opts.ensure_installed or {})

@@ -32,15 +32,20 @@ return {
       end,
     })
 
+    -- diagnostic.status() wraps each count in a %#( ... %#) highlight group; lualine's padding
+    -- lands inside the leading group and splits the closing "%#)", so pad manually
     table.insert(opts.sections.lualine_x, 1, {
       function()
-        return vim.diagnostic.status() or ""
+        local status = vim.diagnostic.status()
+        return status ~= "" and " " .. status .. " " or ""
       end,
+      padding = 0,
     })
 
+    -- progress_status() returns e.g. "50%(2)" with an unescaped %, which opens a statusline group
     table.insert(opts.sections.lualine_x, 1, {
       function()
-        return vim.ui.progress_status() or ""
+        return (vim.ui.progress_status():gsub("%%", "%%%%"))
       end,
     })
 
