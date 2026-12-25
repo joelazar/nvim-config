@@ -2,6 +2,22 @@ local M = {}
 
 local active_conversions = {}
 
+local named_entities = { amp = "&", lt = "<", gt = ">", quot = '"', apos = "'", nbsp = " " }
+
+local function decode_entities(text)
+  -- single pass, so "&amp;lt;" decodes to "&lt;" and not "<"
+  return (
+    text:gsub("&(#?%w+);", function(entity)
+      local hex, dec = entity:match("^#[xX](%x+)$"), entity:match("^#(%d+)$")
+      local codepoint = hex and tonumber(hex, 16) or dec and tonumber(dec, 10)
+      if codepoint and codepoint > 0 and codepoint <= 0x10FFFF then
+        return vim.fn.nr2char(codepoint, true)
+      end
+      return named_entities[entity]
+    end)
+  )
+end
+
 local function fetch_title_async(url, callback)
   -- sites serve og-tagged HTML with a real <title> to link-preview crawlers
   local req = vim.net.request(
@@ -12,8 +28,7 @@ local function fetch_title_async(url, callback)
       if not title then
         return callback(nil)
       end
-      title = vim.trim(title):gsub("\n", " ")
-      title = title:gsub("&amp;", "&"):gsub("&lt;", "<"):gsub("&gt;", ">"):gsub("&quot;", '"'):gsub("&#39;", "'")
+      title = vim.trim(decode_entities(title)):gsub("\n", " ")
       callback(title ~= "" and title or nil)
     end
   )
